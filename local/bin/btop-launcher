@@ -1,0 +1,138 @@
+#!/bin/bash
+# btop launcher - clean, practical, impressive
+
+THEME_DIR="$HOME/.config/btop/themes"
+BTTO_CONF="$HOME/.config/btop/btop.conf"
+
+usage() {
+    cat << 'EOF'
+btop - system monitor
+
+Usage: bt [command] [args]
+
+Commands:
+  run [preset]      Launch btop (preset: 1=full, 2=cpu+proc, 3=net+disk, 4=gpu, 5=minimal)
+  theme <name>      Switch theme
+  themes            List themes
+  edit              Edit config
+  reload            Reload running btop
+  status            Show status
+  docker            Show docker stats (if running)
+  sensors           Show all sensors
+
+Presets (press 1-5 in btop):
+  1  Full: CPU, Mem, Net, Proc, GPU
+  2  Dev:  CPU, Mem, Proc
+  3  Net:  Net, Proc, Disks
+  4  GPU:  GPU, CPU, Mem
+  5  Min:  Proc only
+
+Hotkeys in btop:
+  h/j/k/l  Navigate (vim)
+  1-5      Switch preset
+  t        Tree view
+  f        Filter
+  k        Kill (Shift+k)
+  d        Disk I/O mode
+  c        Toggle CPU graph
+  m        Toggle mem graphs
+  n        Toggle net graphs
+  g        Toggle GPU box
+  p        Toggle proc box
+  Space    Pause
+  ?        Help
+EOF
+}
+
+list_themes() {
+    echo "Themes in $THEME_DIR:"
+    for f in "$THEME_DIR"/*.theme; do
+        [ -f "$f" ] && basename "$f" .theme | sed 's/^/  /'
+    done
+    echo "  (built-in: default, TTY)"
+}
+
+switch_theme() {
+    local theme="$1"
+    if [ -f "$THEME_DIR/$theme.theme" ] || [ "$theme" = "default" ] || [ "$theme" = "TTY" ]; then
+        sed -i "s/^color_theme = .*/color_theme = \"$theme\"/" "$BTTO_CONF"
+        echo "Theme: $theme"
+        reload_btop
+    else
+        echo "Not found: $theme"
+        list_themes
+        exit 1
+    fi
+}
+
+reload_btop() {
+    local pid=$(pgrep -x btop | head -1)
+    if [ -n "$pid" ]; then
+        kill -HUP "$pid" 2>/dev/null && echo "Reloaded (PID $pid)"
+    else
+        echo "Not running"
+    fi
+}
+
+show_sensors() {
+    echo "=== Thermal ==="
+    sensors 2>/dev/null | grep -E '(Package|Core|Tctl|edge|Composite)' | head -10
+    echo ""
+    echo "=== Power ==="
+    sensors 2>/dev/null | grep -E '(PPT|watts|power)' | head -5
+}
+
+show_docker() {
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "Docker not installed"
+        return
+    fi
+    if ! docker info >/dev/null 2>&1; then
+        echo "Docker daemon not running"
+        return
+    fi
+    echo "=== Containers ==="
+    docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}\t{{.BlockIO}}"
+}
+
+case "${1:-}" in
+    run)
+        shift
+        preset="${1:-}"
+        case "$preset" in
+            1|2|3|4|5)
+                sed -i "s/^presets = .*/presets = \"cpu:0:braille,mem:0:braille,net:0:braille,proc:0:braille,gpu0:0:braille cpu:0:braille,mem:0:braille,proc:0:braille net:0:braille,proc:0:braille,disks:0:braille gpu0:0:braille,cpu:0:braille,mem:0:braille proc:0:braille\"/" "$BTTO_CONF"
+                ;;
+        esac
+        exec btop
+        ;;
+    theme)
+        shift; [ -z "${1:-}" ] && { list_themes; exit 1; }
+        switch_theme "$1"
+        ;;
+    themes)
+        list_themes
+        ;;
+    edit)
+        exec ${EDITOR:-nvim} "$BTTO_CONF"
+        ;;
+    reload)
+        reload_btop
+        ;;
+    status)
+        current_theme=$(grep '^color_theme =' "$BTTO_CONF" | cut -d'"' -f2)
+        echo "Theme: $current_theme"
+        echo "btop: $(pgrep -x btop >/dev/null && echo 'running' || echo 'stopped')"
+        echo "docker: $(docker info >/dev/null 2>&1 && echo 'running' || echo 'stopped')"
+        ;;
+    docker)
+        show_docker
+        ;;
+    sensors)
+        show_sensors
+        ;;
+    *)
+        usage
+        exit 1
+        ;;
+esac

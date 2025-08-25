@@ -1,0 +1,46 @@
+# Live Wallpaper Theme - Matches main.mp4 aesthetic
+# Dark red (#8c1c1d) on near-black (#020104)
+# Polished for actual usability
+
+theme[main_bg]=#020104
+theme[main_fg]=#c8c0b8
+theme[title]=#e8a0a0
+theme[hi_fg]=#ff6b6b
+theme[selected_bg]=#1a0808
+theme[selected_fg]=#ff6b6b
+theme[inactive_fg]=#5a2a2a
+theme[graph_text]=#e8a0a0
+theme[meter_bg]=#1a0808
+theme[proc_misc]=#d88080
+theme[cpu_box]=#c86060
+theme[mem_box]=#d88080
+theme[net_box]=#e8a0a0
+theme[proc_box]=#b85050
+theme[div_line]=#2a1010
+theme[temp_start]=#4a1a1a
+theme[temp_mid]=#c86060
+theme[temp_end]=#ff6b6b
+theme[cpu_start]=#4a1a1a
+theme[cpu_mid]=#c86060
+theme[cpu_end]=#ff6b6b
+theme[free_start]=#3a2a1a
+theme[free_mid]=#a88040
+theme[free_end]=#d8a050
+theme[cached_start]=#3a2a1a
+theme[cached_mid]=#806030
+theme[cached_end]=#b89040
+theme[available_start]=#2a3a2a
+theme[available_mid]=#50a050
+theme[available_end]=#70c070
+theme[used_start]=#4a1a1a
+theme[used_mid]=#c86060
+theme[used_end]=#ff6b6b
+theme[download_start]=#2a3a2a
+theme[download_mid]=#50a050
+theme[download_end]=#70c070
+theme[upload_start]=#2a2a3a
+theme[upload_mid]=#5050a0
+theme[upload_end]=#7070c0
+theme[process_start]=#3a1a1a
+theme[process_mid]=#a85050
+theme[process_end]=#d87070

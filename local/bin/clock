@@ -1,0 +1,27 @@
+#!/bin/bash
+# tty-clock launcher - clean, no branding
+
+MODE="${1:-default}"
+
+case "$MODE" in
+    minimal)
+        # Just time, red, centered, no box
+        exec tty-clock -c -C 1 -b -s -n
+        ;;
+    date)
+        # With date, red, centered, box
+        exec tty-clock -c -C 1 -b -s -B -x -n -f "%a %b %d %H:%M:%S"
+        ;;
+    fancy)
+        # UTC, 12h, date, centered, box
+        exec tty-clock -c -C 1 -b -s -B -x -n -t -u -f "%a %b %d %I:%M:%S %p"
+        ;;
+    screensaver|saver)
+        # Screensaver mode: bounces around
+        exec tty-clock -S -c -C 1 -b -s -B -x -n
+        ;;
+    default|*)
+        # Default: red, centered, box, bold, seconds, blink, no-quit
+        exec tty-clock -c -C 1 -b -s -B -x -n
+        ;;
+esac
